@@ -44,6 +44,8 @@ the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal
 
 ### Known differences
 
+- `malloc` and the mspace allocator return 32-byte aligned memory, the
+  platform's default `new` alignment.
 - The `sceLibcMspace*` allocator runs on dlmalloc mspaces. A space never grows
   past the capacity given to `sceLibcMspaceCreate`.
 - `syslog` writes `ident: message` lines to standard error.
