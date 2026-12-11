@@ -2,6 +2,11 @@
 
 Open-source replacements for PS5 system modules, built for use with SharpEmu.
 
+These modules are for homebrew built with the
+[ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk), which imports these
+libraries from the firmware. Retail games ship their own `libc.prx` and do not
+use them.
+
 ## libSceLibcInternal.prx
 
 `libSceLibcInternal.prx` provides the C runtime that programs built with the
