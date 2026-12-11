@@ -33,6 +33,10 @@ COMMON_FLAGS = [
 
 EXPORT_EXCLUDE = []
 
+EXTRA_EXPORTS = [
+    "getcontext", "setcontext", "swapcontext",
+]
+
 FREEBSD_FLAGS = [
     "-D__fpclassifyd=__libc_fpclassifyd",
     "-D__fpclassifyf=__libc_fpclassifyf",
@@ -144,7 +148,7 @@ def components(root, freebsd, sysroot):
            "time.c", "utime.c", "_once_stub.c", "closedir.c", "opendir.c", "readdir.c", "telldir.c",
            "seekdir.c", "rewinddir.c", "scandir.c"]
     gen_asm = ["_setjmp.S", "setjmp.S", "fabs.S"]
-    gen_amd64 = ["infinity.c", "flt_rounds.c"]
+    gen_amd64 = ["infinity.c", "flt_rounds.c", "makecontext.c"]
 
     msun_common = [
         "b_exp.c", "b_log.c", "b_tgamma.c",

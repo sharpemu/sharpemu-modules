@@ -142,7 +142,7 @@ def main():
         archive_paths.append(archive)
     prebuilt = [sysroot / "lib" / name for name in manifest.SDK_ARCHIVES]
 
-    candidates = stub_names(nm, sysroot / "lib" / manifest.EXPORT_STUB)
+    candidates = stub_names(nm, sysroot / "lib" / manifest.EXPORT_STUB) | set(manifest.EXTRA_EXPORTS)
     defined = defined_globals(nm, [*whole_objects, *archive_paths, *prebuilt])
     exports = sorted((candidates & defined) - set(manifest.EXPORT_EXCLUDE))
     package = out / "modules" / manifest.MODULE
