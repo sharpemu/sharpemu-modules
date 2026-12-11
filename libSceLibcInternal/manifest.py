@@ -139,7 +139,7 @@ def components(root, freebsd, sysroot):
     gdtoa_core = ["dmisc.c", "dtoa.c", "gdtoa.c", "gethex.c", "gmisc.c", "hd_init.c", "hexnan.c", "misc.c",
                   "smisc.c", "strtod.c", "strtodg.c", "strtof.c", "strtord.c", "strtorx.c", "sum.c", "ulp.c"]
 
-    gen = ["alarm.c", "assert.c", "basename.c", "dirname.c", "err.c", "errlst.c", "frexp.c", "getcwd.c",
+    gen = ["alarm.c", "assert.c", "basename.c", "clock.c", "dirname.c", "err.c", "errlst.c", "frexp.c", "getcwd.c",
            "gethostname.c", "getprogname.c", "isatty.c", "isinf.c", "isnan.c", "ldexp.c", "modf.c", "siglist.c", "termios.c",
            "time.c", "utime.c", "_once_stub.c", "closedir.c", "opendir.c", "readdir.c", "telldir.c",
            "seekdir.c", "rewinddir.c", "scandir.c"]
