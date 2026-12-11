@@ -1,0 +1,81 @@
+# sharpemu-modules
+
+Open-source replacements for PS5 system modules, built for use with SharpEmu.
+
+## libSceLibcInternal.prx
+
+`libSceLibcInternal.prx` provides the C runtime that programs built with the
+[ps5-payload-sdk](https://github.com/ps5-payload-dev/sdk) import from the
+`libSceLibcInternal` library. Those programs use the SDK's FreeBSD 11.4
+headers, so the module is built from FreeBSD 11.4 sources with the same ABI:
+
+| Part | Source |
+| --- | --- |
+| stdio, stdlib, string, locale, time, gen | FreeBSD 11.4 `lib/libc`, `contrib/tzcode` |
+| floating-point conversion | FreeBSD 11.4 `contrib/gdtoa` |
+| math (double, float, 80-bit long double, complex) | FreeBSD 11.4 `lib/msun` |
+| 128-bit integer and float builtins, emulated TLS | compiler-rt from FreeBSD 11.4 |
+| malloc family | dlmalloc 2.8.6 |
+| C++ ABI, exceptions, unwinding | `libc++abi.a`, `libunwind.a`, `libc++.a` from the SDK (LLVM 18) |
+
+Every symbol that the module defines and that also appears in the SDK's
+`libSceLibcInternal` stub list is exported under its NID. The build writes
+the list to `exports.txt`.
+
+### What is not included
+
+- **Sony's C++ standard library.** It uses Dinkumware internals such as
+  `std::locale::_Init` and `std::cout`. Retail games ship their own
+  `libc.prx` for this; this module does not replace it.
+- **Functions that need system calls libkernel does not export:**
+  `getcwd`, `realpath` and `posix_spawn*`.
+- **`_init_env`.** It is left to the host, because what it does on hardware
+  has not been established.
+
+### Known differences
+
+- `__fpclassifyd`, `__fpclassifyf` and `__fpclassifyl` return Sony's
+  classification values: zero 0, infinite 1, NaN 2, normal -1,
+  subnormal -2. FreeBSD code inside the module keeps FreeBSD's values.
+- The unwinder is built for a single image. `_Unwind_Backtrace` stops at
+  the first frame outside this module.
+- Thread cancellation does not run the stdio cleanup handlers. They run
+  only when the stdio call returns normally.
+
+## Using it with SharpEmu
+
+1. Copy `libSceLibcInternal.prx` into the game's `sce_module` folder.
+2. Set `SHARPEMU_LLE_LIBC_ALL=1` for that game. Without it, exports that
+   SharpEmu also implements stay on SharpEmu's HLE implementation.
+
+## Building
+
+The CI workflow builds the module on every push and attaches it to a
+release on the default branch. To build it locally:
+
+```sh
+python3 build.py --sdk /opt/ps5-payload-sdk --out build
+```
+
+`build.py` fetches the FreeBSD 11.4 sources it needs with a sparse clone.
+To use an existing checkout, pass `--freebsd PATH`. It looks for
+`clang-18`/`clang`, `ld.lld-18`/`ld.lld`, `llvm-ar-18`/`llvm-ar` and
+`llvm-nm-18`/`llvm-nm`; to use other tools, pass `--cc`, `--ld`, `--ar`
+and `--nm`.
+
+`tools/prx.py` turns the linked shared object into a PS5 module (ELF type
+`0xFE18`):
+
+- It renames exports and imports to `NID#library#module` form.
+- It writes the PS5 module, export library and import library tags.
+- It accepts only `R_X86_64_64`, `GLOB_DAT`, `JUMP_SLOT` and `RELATIVE`
+  relocations.
+
+## License
+
+This repository is licensed under the GNU General Public License,
+version 3 or later; see `COPYING`. Components keep their own licenses:
+
+- FreeBSD sources: BSD licenses; tzcode is public domain.
+- compiler-rt and LLVM runtimes: Apache-2.0 WITH LLVM-exception.
+- dlmalloc: MIT-0.
