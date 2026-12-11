@@ -15,7 +15,7 @@ FREEBSD_PATHS = [
 MODULE = "libSceLibcInternal"
 LIBRARY = "libSceLibcInternal"
 EXPORT_STUB = "libSceLibcInternal.so"
-IMPORTS = [("libkernel", "libkernel", "libkernel.so")]
+IMPORTS = [("libkernel", "libkernel", "libkernel.so"), ("libkernel", "libkernel", "libkernel_sys.so")]
 SDK_ARCHIVES = ["libc++abi.a", "libunwind.a", "libc++.a"]
 INIT_SYMBOL = "_init"
 LINKER_SCRIPTS = ["libSceLibcInternal/unwind.ld"]
@@ -116,7 +116,7 @@ def components(root, freebsd, sysroot):
         "getopt_long.c", "getsubopt.c", "hcreate.c", "hcreate_r.c", "hdestroy_r.c", "heapsort.c",
         "hsearch_r.c", "imaxabs.c", "imaxdiv.c", "insque.c", "l64a.c", "labs.c", "llabs.c",
         "lsearch.c", "merge.c", "qsort.c", "qsort_r.c", "quick_exit.c", "radixsort.c", "rand.c",
-        "random.c", "reallocarray.c", "reallocf.c", "remque.c", "set_constraint_handler_s.c",
+        "random.c", "reallocarray.c", "reallocf.c", "realpath.c", "remque.c", "set_constraint_handler_s.c",
         "strfmon.c", "strtoimax.c", "strtol.c", "strtold.c", "strtoll.c", "strtoq.c", "strtoul.c", "strtonum.c",
         "strtoull.c", "strtoumax.c", "strtouq.c", "tdelete.c", "tfind.c", "tsearch.c", "twalk.c",
     ]
@@ -138,7 +138,7 @@ def components(root, freebsd, sysroot):
     gdtoa_core = ["dmisc.c", "dtoa.c", "gdtoa.c", "gethex.c", "gmisc.c", "hd_init.c", "hexnan.c", "misc.c",
                   "smisc.c", "strtod.c", "strtodg.c", "strtof.c", "strtord.c", "strtorx.c", "sum.c", "ulp.c"]
 
-    gen = ["alarm.c", "assert.c", "basename.c", "dirname.c", "err.c", "errlst.c", "frexp.c",
+    gen = ["alarm.c", "assert.c", "basename.c", "dirname.c", "err.c", "errlst.c", "frexp.c", "getcwd.c",
            "gethostname.c", "getprogname.c", "isatty.c", "isinf.c", "isnan.c", "ldexp.c", "modf.c", "siglist.c", "termios.c",
            "time.c", "utime.c", "_once_stub.c", "closedir.c", "opendir.c", "readdir.c", "telldir.c",
            "seekdir.c", "rewinddir.c", "scandir.c"]
