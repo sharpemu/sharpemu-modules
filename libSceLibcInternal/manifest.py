@@ -221,6 +221,6 @@ def components(root, freebsd, sysroot):
         Component("net", _files(libc / "net", ["getifaddrs.c"]), libc_includes, ["-DINET6", *FREEBSD_FLAGS]),
         Component("builtins", _files(builtins, builtins_sources), [builtins]),
         Component("dlmalloc", [root / "third_party" / "dlmalloc" / "malloc.c"], [],
-                  ["-DUSE_LOCKS=1", "-DHAVE_MORECORE=0", "-DNO_MALLINFO=1", "-DNO_MALLOC_STATS=1",
+                  ["-DUSE_LOCKS=1", "-DMSPACES=1", "-DHAVE_MORECORE=0", "-DNO_MALLINFO=1", "-DNO_MALLOC_STATS=1",
                    "-DMALLOC_ALIGNMENT=16", "-DDEFAULT_MMAP_THRESHOLD=0x40000"]),
     ]
