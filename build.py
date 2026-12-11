@@ -136,8 +136,10 @@ def main():
     candidates = stub_names(nm, sysroot / "lib" / manifest.EXPORT_STUB)
     defined = defined_globals(nm, [*whole_objects, *archive_paths, *prebuilt])
     exports = sorted((candidates & defined) - set(manifest.EXPORT_EXCLUDE))
-    exports_file = out / "exports.txt"
-    exports_file.write_text("\n".join(exports) + "\n")
+    package = out / "modules" / manifest.MODULE
+    package.mkdir(parents=True, exist_ok=True)
+    exports_file = package / "exports.txt"
+    exports_file.write_text("\n".join(exports) + "\n", newline="\n")
     version_script = out / "exports.ver"
     version_script.write_text("{\n  global:\n" + "".join(f"    \"{name}\";\n" for name in exports) +
                               "  local: *;\n};\n")
@@ -159,7 +161,7 @@ def main():
     hidden = sorted(set(exports) - visible)
     (out / "hidden.txt").write_text("".join(f"{name}\n" for name in hidden))
     exports = sorted(set(exports) & visible)
-    exports_file.write_text("\n".join(exports) + "\n")
+    exports_file.write_text("\n".join(exports) + "\n", newline="\n")
 
     imports = [(module, library, prx.defined_dynamic_names(sysroot / "lib" / stub))
                for module, library, stub in manifest.IMPORTS]
@@ -169,7 +171,7 @@ def main():
         prx.verify(image, exported)
     except prx.ConversionError as error:
         sys.exit(f"build: {error}")
-    module_path = out / f"{manifest.MODULE}.prx"
+    module_path = package / f"{manifest.MODULE}.prx"
     module_path.write_bytes(image)
 
     report = {
@@ -179,7 +181,7 @@ def main():
         "hidden": hidden,
         "freebsd": manifest.FREEBSD_TAG,
     }
-    (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+    (package / "report.json").write_text(json.dumps(report, indent=2) + "\n", newline="\n")
     print(f"build: {module_path} exports {len(exported)} of {len(candidates)} libSceLibcInternal symbols")
 
 

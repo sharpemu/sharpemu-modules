@@ -20,7 +20,7 @@ headers, so the module is built from FreeBSD 11.4 sources with the same ABI:
 
 Every symbol that the module defines and that also appears in the SDK's
 `libSceLibcInternal` stub list is exported under its NID. The build writes
-the list to `exports.txt`.
+the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal/`.
 
 ### What is not included
 
@@ -44,14 +44,16 @@ the list to `exports.txt`.
 
 ## Using it with SharpEmu
 
-1. Copy `libSceLibcInternal.prx` into the game's `sce_module` folder.
+1. Extract `libSceLibcInternal.zip` from the latest "SharpEmu Modules" release and
+   copy `libSceLibcInternal.prx` into the game's `sce_module` folder.
 2. Set `SHARPEMU_LLE_LIBC_ALL=1` for that game. Without it, exports that
    SharpEmu also implements stay on SharpEmu's HLE implementation.
 
 ## Building
 
-The CI workflow builds the module on every push and attaches it to a
-release on the default branch. To build it locally:
+The CI workflow builds every module on each push. On the default branch it
+publishes one "SharpEmu Modules" release with a zip per module; each zip holds
+the `.prx`, `exports.txt` and `report.json`. To build locally:
 
 ```sh
 python3 build.py --sdk /opt/ps5-payload-sdk --out build

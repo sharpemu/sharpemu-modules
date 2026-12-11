@@ -35,14 +35,19 @@ jobs:
       - name: Build
         run: python3 build.py --sdk "$PS5_PAYLOAD_SDK" --out build
 
-      - name: Upload module
+      - name: Package modules
+        run: |
+          mkdir -p dist
+          for module in build/modules/*/; do
+            name="$(basename "$module")"
+            (cd "$module" && zip -q -r "$GITHUB_WORKSPACE/dist/$name.zip" .)
+          done
+
+      - name: Upload modules
         uses: actions/upload-artifact@v7
         with:
-          name: libSceLibcInternal
-          path: |
-            build/libSceLibcInternal.prx
-            build/exports.txt
-            build/report.json
+          name: sharpemu-modules
+          path: dist/*.zip
           if-no-files-found: error
 
   create-release:
@@ -57,18 +62,19 @@ jobs:
       group: create-release
       cancel-in-progress: false
     steps:
-      - name: Download module
+      - name: Download modules
         uses: actions/download-artifact@v8
         with:
-          name: libSceLibcInternal
+          name: sharpemu-modules
+          path: dist
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_SHA::7}"
-          gh release create "$tag" libSceLibcInternal.prx exports.txt report.json \
+          gh release create "$tag" dist/*.zip \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "libSceLibcInternal ($tag)" \
+            --title "SharpEmu Modules ($tag)" \
             --notes "Corresponding commit: ${GITHUB_SHA}"
