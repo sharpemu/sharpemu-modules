@@ -8,10 +8,11 @@ extern void (*__init_array_end[])(void) __attribute__((weak));
 
 int _thread_autoinit_dummy_decl;
 
-void
+int
 _init(void)
 {
 	__isthreaded = 1;
 	for (void (**entry)(void) = __init_array_start; entry != NULL && entry < __init_array_end; entry++)
 		(*entry)();
+	return 0;
 }
