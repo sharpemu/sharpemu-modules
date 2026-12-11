@@ -15,7 +15,11 @@ FREEBSD_PATHS = [
 MODULE = "libSceLibcInternal"
 LIBRARY = "libSceLibcInternal"
 EXPORT_STUB = "libSceLibcInternal.so"
-IMPORTS = [("libkernel", "libkernel", "libkernel.so"), ("libkernel", "libkernel", "libkernel_sys.so")]
+IMPORTS = [
+    ("libkernel", "libkernel", "libkernel.so"),
+    ("libkernel", "libkernel", "libkernel_sys.so"),
+    ("libSceNet", "libSceNet", "libSceNet.so"),
+]
 SDK_ARCHIVES = ["libc++abi.a", "libunwind.a", "libc++.a"]
 INIT_SYMBOL = "_init"
 LINKER_SCRIPTS = ["libSceLibcInternal/unwind.ld"]
@@ -34,7 +38,11 @@ COMMON_FLAGS = [
 EXPORT_EXCLUDE = []
 
 EXTRA_EXPORTS = [
+    "dlclose", "dlerror", "dlopen", "dlsym",
     "getcontext", "setcontext", "swapcontext",
+    "gethostbyname", "isatty", "tcgetattr", "tcsetattr",
+    "pause", "signal", "sleep",
+    "pthread_mutex_timedlock",
 ]
 
 FREEBSD_FLAGS = [

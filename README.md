@@ -24,7 +24,12 @@ headers, so the module is built from FreeBSD 11.4 sources with the same ABI:
 | C++ ABI, exceptions, unwinding | `libc++abi.a`, `libunwind.a`, `libc++.a` from the SDK (LLVM 18) |
 
 Every symbol that the module defines and that also appears in the SDK's
-`libSceLibcInternal` stub list is exported under its NID. The build writes
+`libSceLibcInternal` stub list is exported under its NID. The module also
+exports a few POSIX functions that homebrew imports from libkernel or
+`libScePosixForWebKit`, because SharpEmu matches imports by NID: the `dl*`
+family, `getcontext`/`setcontext`/`swapcontext`, `gethostbyname`, `isatty`,
+`tcgetattr`/`tcsetattr`, `pause`, `signal`, `sleep` and
+`pthread_mutex_timedlock`. The build writes
 the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal/`.
 
 ### What is not included
@@ -38,6 +43,14 @@ the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal
   has not been established.
 
 ### Known differences
+
+- The `sceLibcMspace*` allocator runs on dlmalloc mspaces. A space never grows
+  past the capacity given to `sceLibcMspaceCreate`.
+- `syslog` writes `ident: message` lines to standard error.
+- `gethostbyname` resolves through `sceNetResolverStartNtoa`. Under SharpEmu
+  that resolves numeric IPv4 addresses only.
+- `pause` never returns, because SharpEmu delivers no asynchronous signals.
+  `pthread_mutex_timedlock` retries every millisecond until its deadline.
 
 - `setlocale` accepts `C.UTF-8` and `C.utf8`: the C character classes with
   UTF-8 encoding. Other locales need locale files and fail. `wchar_t` is
