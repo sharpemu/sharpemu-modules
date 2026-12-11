@@ -42,9 +42,17 @@ def fetch_freebsd(destination):
     if (destination / "lib" / "libc").is_dir():
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
-    run(["git", "clone", "--quiet", "--depth", "1", "--filter=blob:none", "--sparse",
+    run(["git", "clone", "--quiet", "-c", "core.autocrlf=false", "--depth", "1", "--filter=blob:none", "--sparse",
          "--branch", manifest.FREEBSD_TAG, FREEBSD_REPOSITORY, str(destination)])
     run(["git", "-C", str(destination), "sparse-checkout", "set", *manifest.FREEBSD_PATHS])
+
+
+def apply_patches(freebsd):
+    for patch in manifest.PATCHES:
+        patch_path = ROOT / patch
+        touched = [line.split("\t")[2] for line in run(["git", "-C", str(freebsd), "apply", "--numstat", str(patch_path)]).splitlines()]
+        run(["git", "-C", str(freebsd), "checkout", "--", *touched])
+        run(["git", "-C", str(freebsd), "apply", str(patch_path)])
 
 
 def stub_names(nm, stub):
@@ -94,6 +102,7 @@ def main():
     nm = find_tool(arguments.nm, ["llvm-nm-18", "llvm-nm"])
     freebsd = arguments.freebsd.resolve()
     fetch_freebsd(freebsd)
+    apply_patches(freebsd)
     out = arguments.out.resolve()
     objects_root = out / "obj"
 

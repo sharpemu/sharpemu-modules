@@ -19,6 +19,7 @@ IMPORTS = [("libkernel", "libkernel", "libkernel.so"), ("libkernel", "libkernel"
 SDK_ARCHIVES = ["libc++abi.a", "libunwind.a", "libc++.a"]
 INIT_SYMBOL = "_init"
 LINKER_SCRIPTS = ["libSceLibcInternal/unwind.ld"]
+PATCHES = ["libSceLibcInternal/patches/c-utf8-locale.patch"]
 
 COMMON_FLAGS = [
     "-target", "x86_64-sie-ps5",

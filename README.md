@@ -39,6 +39,10 @@ the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal
 
 ### Known differences
 
+- `setlocale` accepts `C.UTF-8` and `C.utf8`: the C character classes with
+  UTF-8 encoding. Other locales need locale files and fail. `wchar_t` is
+  16 bits wide, so characters above U+FFFF do not fit in one `wchar_t`.
+
 - `getcwd` and `realpath` import `__getcwd`, `readlink` and `fstatat` from
   libkernel. The SDK lists these three only in its `libkernel_sys` stub.
 

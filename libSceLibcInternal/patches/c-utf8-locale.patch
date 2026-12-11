@@ -1,0 +1,74 @@
+diff --git a/lib/libc/locale/collate.c b/lib/libc/locale/collate.c
+index b9e85fd..c321fb6 100644
+--- a/lib/libc/locale/collate.c
++++ b/lib/libc/locale/collate.c
+@@ -82,7 +82,8 @@ destruct_collate(void *t)
+ void *
+ __collate_load(const char *encoding, __unused locale_t unused)
+ {
+-	if (strcmp(encoding, "C") == 0 || strcmp(encoding, "POSIX") == 0) {
++	if (strcmp(encoding, "C") == 0 || strcmp(encoding, "POSIX") == 0 ||
++	    strcmp(encoding, "C.UTF-8") == 0 || strcmp(encoding, "C.utf8") == 0) {
+ 		return &__xlocale_C_collate;
+ 	}
+ 	struct xlocale_collate *table = calloc(sizeof(struct xlocale_collate), 1);
+@@ -120,7 +121,8 @@ __collate_load_tables_l(const char *encoding, struct xlocale_collate *table)
+ 	table->__collate_load_error = 1;
+ 
+ 	/* 'encoding' must be already checked. */
+-	if (strcmp(encoding, "C") == 0 || strcmp(encoding, "POSIX") == 0) {
++	if (strcmp(encoding, "C") == 0 || strcmp(encoding, "POSIX") == 0 ||
++	    strcmp(encoding, "C.UTF-8") == 0 || strcmp(encoding, "C.utf8") == 0) {
+ 		return (_LDP_CACHE);
+ 	}
+ 
+diff --git a/lib/libc/locale/ldpart.c b/lib/libc/locale/ldpart.c
+index ccf5e7f..5fabeb0 100644
+--- a/lib/libc/locale/ldpart.c
++++ b/lib/libc/locale/ldpart.c
+@@ -61,7 +61,8 @@ __part_load_locale(const char *name,
+ 	size_t		namesize, bufsize;
+ 
+ 	/* 'name' must be already checked. */
+-	if (strcmp(name, "C") == 0 || strcmp(name, "POSIX") == 0) {
++	if (strcmp(name, "C") == 0 || strcmp(name, "POSIX") == 0 ||
++	    strcmp(name, "C.UTF-8") == 0 || strcmp(name, "C.utf8") == 0) {
+ 		*using_locale = 0;
+ 		return (_LDP_CACHE);
+ 	}
+diff --git a/lib/libc/locale/setrunelocale.c b/lib/libc/locale/setrunelocale.c
+index f310109..c2d610c 100644
+--- a/lib/libc/locale/setrunelocale.c
++++ b/lib/libc/locale/setrunelocale.c
+@@ -109,16 +109,23 @@ __setrunelocale(struct xlocale_ctype *l, const char *encoding)
+ 		return (0);
+ 	}
+ 
+-	/* Range checking not needed, encoding length already checked before */
+-	if (asprintf(&path, "%s/%s/LC_CTYPE", _PathLocale, encoding) == -1)
+-		return (errno);
+-
+-	if ((rl = _Read_RuneMagi(path)) == NULL) {
++	if (strcmp(encoding, "C.UTF-8") == 0 || strcmp(encoding, "C.utf8") == 0) {
++		if ((rl = malloc(sizeof(*rl))) == NULL)
++			return (errno);
++		memcpy(rl, &_DefaultRuneLocale, sizeof(*rl));
++		strlcpy(rl->__encoding, "UTF-8", sizeof(rl->__encoding));
++	} else {
++		/* Range checking not needed, encoding length already checked before */
++		if (asprintf(&path, "%s/%s/LC_CTYPE", _PathLocale, encoding) == -1)
++			return (errno);
++
++		if ((rl = _Read_RuneMagi(path)) == NULL) {
++			free(path);
++			errno = EINVAL;
++			return (errno);
++		}
+ 		free(path);
+-		errno = EINVAL;
+-		return (errno);
+ 	}
+-	free(path);
+ 
+ 	l->__mbrtowc = NULL;
+ 	l->__mbsinit = NULL;
