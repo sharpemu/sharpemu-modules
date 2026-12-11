@@ -46,8 +46,9 @@ the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal
 
 1. Extract `libSceLibcInternal.zip` from the latest "SharpEmu Modules" release and
    copy `libSceLibcInternal.prx` into the game's `sce_module` folder.
-2. Set `SHARPEMU_LLE_LIBC_ALL=1` for that game. Without it, exports that
-   SharpEmu also implements stay on SharpEmu's HLE implementation.
+2. SharpEmu prefers the module's exports over its own HLE implementation when
+   the main image needs `libSceLibcInternal` but not `libc`, which is how
+   payload SDK homebrew links. Retail games, which need `libc`, are unaffected.
 
 ## Building
 
