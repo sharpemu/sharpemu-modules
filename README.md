@@ -27,12 +27,15 @@ the module, `exports.txt` and `report.json` to `build/modules/libSceLibcInternal
 - **Sony's C++ standard library.** It uses Dinkumware internals such as
   `std::locale::_Init` and `std::cout`. Retail games ship their own
   `libc.prx` for this; this module does not replace it.
-- **Functions that need system calls libkernel does not export:**
-  `getcwd`, `realpath` and `posix_spawn*`.
+- **Process creation.** `posix_spawn` and `posix_spawnp` return `ENOSYS`;
+  the file-action functions work.
 - **`_init_env`.** It is left to the host, because what it does on hardware
   has not been established.
 
 ### Known differences
+
+- `getcwd` and `realpath` import `__getcwd`, `readlink` and `fstatat` from
+  libkernel. The SDK lists these three only in its `libkernel_sys` stub.
 
 - `__fpclassifyd`, `__fpclassifyf` and `__fpclassifyl` return Sony's
   classification values: zero 0, infinite 1, NaN 2, normal -1,
